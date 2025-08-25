@@ -1,0 +1,399 @@
+<!-- ============= FILE: app/templates/dashboard/teacher.html ============= -->
+{% extends "base.html" %}
+
+{% block title %}Dashboard Giáo viên - Learning Website{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+        <i class="fas fa-chalkboard-teacher me-2"></i>Dashboard Giáo viên
+    </h1>
+    <div class="d-flex gap-2">
+        <a href="#" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Tạo khóa học mới
+        </a>
+        <div class="text-muted align-self-center ms-3">
+            <i class="fas fa-calendar me-1"></i>
+            Hôm nay: {{ moment().format('DD/MM/YYYY') if moment else '23/08/2025' }}
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="h5 mb-0">{{ courses|length }}</div>
+                        <div class="small">Khóa học đã tạo</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-book fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="h5 mb-0">
+                            {% set total_students = courses|sum(attribute='student_count') %}
+                            {{ total_students }}
+                        </div>
+                        <div class="small">Tổng học sinh</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="h5 mb-0">24</div>
+                        <div class="small">Bài tập chờ chấm</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clipboard-list fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="h5 mb-0">4.8</div>
+                        <div class="small">Đánh giá trung bình</div>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-star fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- My Courses -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-book me-2"></i>Khóa học của tôi
+                </h5>
+                <a href="#" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-plus me-1"></i>Tạo mới
+                </a>
+            </div>
+            <div class="card-body">
+                {% if courses %}
+                    {% for course in courses %}
+                    <div class="d-flex align-items-center mb-3 p-3 border rounded">
+                        <div class="flex-shrink-0 me-3">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" 
+                                 style="width: 50px; height: 50px;">
+                                <i class="fas fa-graduation-cap text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ course.title }}</h6>
+                            <p class="mb-1 text-muted small">{{ course.course_code }}</p>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-light text-dark me-2">
+                                    <i class="fas fa-users me-1"></i>{{ course.student_count }} học sinh
+                                </span>
+                                <span class="badge bg-{{ 'success' if course.is_published else 'warning' }}">
+                                    {{ 'Đã xuất bản' if course.is_published else 'Nháp' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    Thao tác
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Chỉnh sửa</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-users me-2"></i>Quản lý học sinh</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-chart-bar me-2"></i>Thống kê</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Xóa</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chalkboard text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted">Bạn chưa tạo khóa học nào.</p>
+                        <a href="#" class="btn btn-primary">Tạo khóa học đầu tiên</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions & Stats -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-rocket me-2"></i>Thao tác nhanh
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-outline-primary">
+                        <i class="fas fa-plus me-2"></i>Tạo khóa học mới
+                    </a>
+                    <a href="#" class="btn btn-outline-success">
+                        <i class="fas fa-question-circle me-2"></i>Thêm câu hỏi
+                    </a>
+                    <a href="#" class="btn btn-outline-info">
+                        <i class="fas fa-clipboard-list me-2"></i>Chấm bài tập
+                    </a>
+                    <a href="#" class="btn btn-outline-warning">
+                        <i class="fas fa-bell me-2"></i>Gửi thông báo
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Hoạt động gần đây
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-success rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 30px; height: 30px;">
+                            <i class="fas fa-user-plus text-white small"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="small"><strong>Học sinh mới</strong></div>
+                        <div class="text-muted small">Nguyễn Văn A tham gia khóa Toán</div>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-info rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 30px; height: 30px;">
+                            <i class="fas fa-clipboard-check text-white small"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="small"><strong>Bài tập nộp</strong></div>
+                        <div class="text-muted small">5 bài tập mới cần chấm</div>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 30px; height: 30px;">
+                            <i class="fas fa-comment text-white small"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="small"><strong>Bình luận mới</strong></div>
+                        <div class="text-muted small">Học sinh hỏi về bài 3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Assignments -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>Bài tập chờ chấm
+                </h5>
+                <span class="badge bg-warning">24 bài</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Học sinh</th>
+                                <th>Khóa học</th>
+                                <th>Bài tập</th>
+                                <th>Ngày nộp</th>
+                                <th>Loại</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                            <span class="text-white small fw-bold">A</span>
+                                        </div>
+                                        Nguyễn Văn A
+                                    </div>
+                                </td>
+                                <td>Toán học cơ bản</td>
+                                <td>Bài tập về phương trình</td>
+                                <td>22/08/2025</td>
+                                <td><span class="badge bg-info">Tự luận</span></td>
+                                <td>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Chấm bài</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                            <span class="text-white small fw-bold">B</span>
+                                        </div>
+                                        Trần Thị B
+                                    </div>
+                                </td>
+                                <td>Vật lý</td>
+                                <td>Thực hành điện học</td>
+                                <td>23/08/2025</td>
+                                <td><span class="badge bg-success">Trắc nghiệm</span></td>
+                                <td>
+                                    <span class="badge bg-success">Đã chấm</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-warning rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                            <span class="text-white small fw-bold">C</span>
+                                        </div>
+                                        Lê Văn C
+                                    </div>
+                                </td>
+                                <td>Toán học cơ bản</td>
+                                <td>Bài essay về ứng dụng</td>
+                                <td>23/08/2025</td>
+                                <td><span class="badge bg-info">Tự luận</span></td>
+                                <td>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Chấm bài</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="#" class="btn btn-outline-primary">Xem tất cả bài tập</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Charts -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Thống kê học sinh theo khóa học
+                </h6>
+            </div>
+            <div class="card-body">
+                <canvas id="studentsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Tiến độ hoàn thành bài tập
+                </h6>
+            </div>
+            <div class="card-body">
+                <canvas id="progressChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Students Chart
+const studentsCtx = document.getElementById('studentsChart').getContext('2d');
+new Chart(studentsCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Toán học', 'Vật lý', 'Hóa học', 'Sinh học', 'Văn học'],
+        datasets: [{
+            label: 'Số học sinh',
+            data: [25, 18, 22, 15, 30],
+            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Progress Chart
+const progressCtx = document.getElementById('progressChart').getContext('2d');
+new Chart(progressCtx, {
+    type: 'line',
+    data: {
+        labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+        datasets: [{
+            label: 'Bài tập hoàn thành',
+            data: [12, 19, 15, 25, 22, 18, 24],
+            fill: true,
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+{% endblock %>

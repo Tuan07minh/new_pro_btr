@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Học sinh - Learning Website</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        .stat-card {
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .progress-small {
+            height: 8px;
+        }
+        .course-thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+        }
+        .notification-item {
+            transition: background-color 0.2s;
+        }
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+        .assignment-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar text-white p-0">
+                <div class="p-4">
+                    <h4 class="mb-4">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        Learning
+                    </h4>
+                    <nav class="nav flex-column">
+                        <a class="nav-link text-white active" href="#dashboard">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a class="nav-link text-white-50" href="/courses">
+                            <i class="fas fa-book me-2"></i>Khóa học
+                        </a>
+                        <a class="nav-link text-white-50" href="#assignments">
+                            <i class="fas fa-clipboard-list me-2"></i>Bài tập
+                        </a>
+                        <a class="nav-link text-white-50" href="#grades">
+                            <i class="fas fa-chart-bar me-2"></i>Điểm số
+                        </a>
+                        <a class="nav-link text-white-50" href="#profile">
+                            <i class="fas fa-user me-2"></i>Hồ sơ
+                        </a>
+                    </nav>
+                </div>
+                <div class="mt-auto p-4">
+                    <div class="d-flex align-items-center">
+                        <img src="https://via.placeholder.com/40x40?text=User" class="rounded-circle me-2" alt="Avatar">
+                        <div>
+                            <div class="small">{{ current_user.full_name if current_user else 'Học sinh' }}</div>
+                            <a href="/auth/logout" class="text-white-50 small text-decoration-none">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <div class="p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3 mb-0">
+                            <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                            Dashboard Học sinh
+                        </h1>
+                        <div class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            <span id="currentDate"></span>
+                        </div>
+                    </div>
+
+                    <!-- Welcome Message -->
+                    <div class="alert alert-primary mb-4">
+                        <i class="fas fa-hand-wave me-2"></i>
+                        Chào mừng trở lại, <strong>{{ current_user.full_name if current_user else 'Học sinh' }}</strong>! 
+                        Hãy tiếp tục hành trình học tập của bạn.
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-primary text-white stat-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="h4 mb-0">{{ enrollments|length if enrollments else 5 }}</div>
+                                            <div class="small opacity-75">Khóa học đang học</div>
+                                        </div>
+                                        <div class="opacity-75">
+                                            <i class="fas fa-book fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-success text-white stat-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="h4 mb-0">78%</div>
+                                            <div class="small opacity-75">Tiến độ trung bình</div>
+                                        </div>
+                                        <div class="opacity-75">
+                                            <i class="fas fa-chart-line fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-warning text-white stat-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="h4 mb-0">15</div>
+                                            <div class="small opacity-75">Bài tập hoàn thành</div>
+                                        </div>
+                                        <div class="opacity-75">
+                                            <i class="fas fa-clipboard-check fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-info text-white stat-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="h4 mb-0">8.7</div>
+                                            <div class="small opacity-75">Điểm trung bình</div>
+                                        </div>
+                                        <div class="opacity-75">
+                                            <i class="fas fa-star fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- My Courses -->
+                        <div class="col-md-8">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-book me-2 text-primary"></i>
+                                        Khóa học của tôi
+                                    </h5>
+                                    <a href="/courses" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>Xem tất cả
+                                    </a>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Course 1 -->
+                                    <div class="d-flex align-items-center mb-4 p-3 border rounded-lg">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center course-thumbnail">
+                                                <i class="fas fa-calculator text-white fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Toán học cơ bản</h6>
+                                            <p class="mb-2 text-muted small">
+                                                <i class="fas fa-user me-1"></i>Thầy Nguyễn Văn A
+                                            </p>
+                                            <div class="progress progress-small mb-1">
+                                                <div class="progress-bar bg-success" style="width: 75%"></div>
+                                            </div>
+                                            <small class="text-muted">75% hoàn thành • 15/20 bài học</small>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <a href="#" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-play me-1"></i>Tiếp tục
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Course 2 -->
+                                    <div class="d-flex align-items-center mb-4 p-3 border rounded-lg">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center course-thumbnail">
+                                                <i class="fas fa-atom text-white fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Vật lý 12</h6>
+                                            <p class="mb-2 text-muted small">
+                                                <i class="fas fa-user me-1"></i>Cô Trần Thị B
+                                            </p>
+                                            <div class="progress progress-small mb-1">
+                                                <div class="progress-bar bg-info" style="width: 60%"></div>
+                                            </div>
+                                            <small class="text-muted">60% hoàn thành • 12/20 bài học</small>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <a href="#" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-play me-1"></i>Tiếp tục
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Course 3 -->
+                                    <div class="d-flex align-items-center mb-3 p-3 border rounded-lg">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center course-thumbnail">
+                                                <i class="fas fa-flask text-white fa-lg"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Hóa học hữu cơ</h6>
+                                            <p class="mb-2 text-muted small">
+                                                <i class="fas fa-user me-1"></i>Thầy Lê Văn C
+                                            </p>
+                                            <div class="progress progress-small mb-1">
+                                                <div class="progress-bar bg-warning" style="width: 45%"></div>
+                                            </div>
+                                            <small class="text-muted">45% hoàn thành • 9/20 bài học</small>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <a href="#" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-play me-1"></i>Tiếp tục
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sidebar Content -->
+                        <div class="col-md-4">
+                            <!-- Notifications -->
+                            <div class="card shadow-sm mb-4">
+                                <div class="card-header bg-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-bell me-2 text-warning"></i>
+                                        Thông báo mới nhất
+                                    </h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="notification-item d-flex align-items-center p-3 border-bottom">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="bg-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                                <i class="fas fa-exclamation text-white small"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold small">Bài tập mới</div>
+                                            <div class="text-muted small">Toán học - Hạn nộp: 26/08</div>
+                                            <div class="text-muted small">2 giờ trước</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="notification-item d-flex align-items-center p-3 border-bottom">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                                <i class="fas fa-star text-white small"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold small">Điểm mới</div>
+                                            <div class="text-muted small">Vật lý - Bài kiểm tra: 8.5/10</div>
+                                            <div class="text-muted small">1 ngày trước</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="notification-item d-flex align-items-center p-3">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="bg-info rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                                <i class="fas fa-video text-white small"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-bold small">Bài học mới</div>
+                                            <div class="text-muted small">Hóa học - Chương 3 đã cập nhật</div>
+                                            <div class="text-muted small">2 ngày trước</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-white text-center">
+                                    <a href="#" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>Xem tất cả
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Chart -->
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-chart-pie me-2 text-info"></i>
+                                        Tiến độ học tập
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="progressChart"></canvas>
+                                    </div>
+                                    <div class="text-center mt-3">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center justify-content-center">
+                                                    <div class="bg-success rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                                                    <small>Hoàn thành: 78%</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center justify-content-center">
+                                                    <div class="bg-secondary rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                                                    <small>Còn lại: 22%</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Assignments -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                                        Bài tập sắp tới
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover assignment-table">
+                                            <thead>
+                                                <tr>
+                                                    <th><i class="fas fa-book me-1"></i>Khóa học</th>
+                                                    <th><i class="fas fa-clipboard me-1"></i>Bài tập</th>
+                                                    <th><i class="fas fa-clock me-1"></i>Hạn nộp</th>
+                                                    <th><i class="fas fa-info-circle me-1"></i>Trạng thái</th>
+                                                    <th><i class="fas fa-cogs me-1"></i>Hành động</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                                                <i class="fas fa-calculator text-white small"></i>
+                                                            </div>
+                                                            <strong>Toán học</strong>
+                                                        </div>
+                                                    </td>
+                                                    <td>Bài tập về phương trình bậc hai</td>
+                                                    <td>
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="fas fa-clock me-1"></i>26/08/2025
+                                                        </span>
+                                                    </td>
+                                                    <td><span class="badge bg-danger">Chưa làm</span></td>
+                                                    <td>
+                                                        <a href="#" class="btn btn-primary btn-sm">
+                                                            <i class="fas fa-edit me-1"></i>Làm bài
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="bg-success rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                                                <i class="fas fa-atom text-white small"></i>
+                                                            </div>
+                                                            <strong>Vật lý</strong>
+                                                        </div>
+                                                    </td>
+                                                    <td>Thí nghiệm về điện từ trường</td>
+                                                    <td>
+                                                        <span class="badge bg-info">
+                                                            <i class="fas fa-clock me-1"></i>28/08/2025
+                                                        </span>
+                                                    </td>
+                                                    <td><span class="badge bg-success">Đã nộp</span></td>
+                                                    <td>
+                                                        <a href="#" class="btn btn-outline-secondary btn-sm">
+                                                            <i class="fas fa-eye me-1"></i>Xem kết quả
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="bg-warning rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                                                <i class="fas fa-flask text-white small"></i>
+                                                            </div>
+                                                            <strong>Hóa học</strong>
+                                                        </div>
+                                                    </td>
+                                                    <td>Bài thí nghiệm phản ứng hóa học</td>
+                                                    <td>
+                                                        <span class="badge bg-secondary">
+                                                            <i class="fas fa-clock me-1"></i>02/09/2025
+                                                        </span>
+                                                    </td>
+                                                    <td><span class="badge bg-warning text-dark">Đang làm</span></td>
+                                                    <td>
+                                                        <a href="#" class="btn btn-primary btn-sm">
+                                                            <i class="fas fa-arrow-right me-1"></i>Tiếp tục
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Set current date
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('vi-VN', options);
+        });
+
+        // Progress Chart
+        const ctx = document.getElementById('progressChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Hoàn thành', 'Còn lại'],
+                    datasets: [{
+                        data: [78, 22],
+                        backgroundColor: ['#28a745', '#e9ecef'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%',
+                    animation: {
+                        animateRotate: true,
+                        duration: 2000
+                    }
+                }
+            });
+        }
+
+        // Add hover effect to cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.boxShadow = '';
+            });
+        });
+    </script>
+</body>
+</html>

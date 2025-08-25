@@ -1,0 +1,125 @@
+<!-- ============= FILE: app/templates/courses/detail.html ============= -->
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - Learning Website{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <span class="badge bg-primary rounded-pill mb-2">
+                            <i class="fas fa-graduation-cap me-1"></i>{{ course.category or 'Khóa học' }}
+                        </span>
+                        <h1 class="display-5 fw-bold mb-3">{{ course.title }}</h1>
+                        <p class="lead text-muted">{{ course.description }}</p>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-user text-primary me-2"></i>
+                                <span>Giảng viên: <strong>{{ course.teacher.full_name if course.teacher else 'Chưa có' }}</strong></span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-clock text-primary me-2"></i>
+                                <span>Thời lượng: <strong>{{ course.duration or 'Chưa xác định' }}</strong></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-calendar text-primary me-2"></i>
+                                <span>Ngày tạo: <strong>{{ course.created_at.strftime('%d/%m/%Y') if course.created_at else 'Chưa có' }}</strong></span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-users text-primary me-2"></i>
+                                <span>Học viên: <strong>{{ course.enrollments.count() if course.enrollments else 0 }}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if course.lessons %}
+                    <div class="mb-4">
+                        <h4 class="fw-bold mb-3">Nội dung khóa học</h4>
+                        <div class="list-group">
+                            {% for lesson in course.lessons %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ lesson.title }}</h6>
+                                    <p class="mb-0 text-muted small">{{ lesson.description[:100] if lesson.description else 'Không có mô tả' }}</p>
+                                </div>
+                                <span class="badge bg-secondary rounded-pill">{{ lesson.order_index or 0 }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow sticky-top">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h3 class="text-success fw-bold">
+                            {% if course.price %}
+                                {{ "{:,.0f}".format(course.price) }} đ
+                            {% else %}
+                                Miễn phí
+                            {% endif %}
+                        </h3>
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                        {% if is_enrolled %}
+                            <div class="alert alert-success text-center">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Bạn đã đăng ký khóa học này
+                            </div>
+                            <div class="d-grid">
+                                <a href="{{ url_for('main.student_dashboard') }}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-play me-2"></i>Tiếp tục học
+                                </a>
+                            </div>
+                        {% elif current_user.is_student %}
+                            <form method="POST" action="{{ url_for('main.enroll_course', course_id=course.id) }}">
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-shopping-cart me-2"></i>Đăng ký ngay
+                                    </button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <div class="alert alert-info text-center">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Chỉ học sinh mới có thể đăng ký khóa học
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('main.login') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập để đăng ký
+                            </a>
+                            <a href="{{ url_for('main.register') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus me-1"></i>Chưa có tài khoản?
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Đảm bảo chất lượng 100%
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
